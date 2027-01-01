@@ -20,6 +20,9 @@ func TestVersionAndHelp(t *testing.T) {
 	if !strings.Contains(out.String(), "dryprobe ") {
 		t.Fatalf("version output %q", out.String())
 	}
+	if currentVersion() == "" {
+		t.Fatal("currentVersion returned empty")
+	}
 
 	out.Reset()
 	errb.Reset()

@@ -51,6 +51,8 @@ jobs:
           args: release --snapshot --clean
       - name: Pack npm packages
         run: bash scripts/pack-npm.sh
+      - name: Smoke packed npm CLI
+        run: bash scripts/smoke-npm.sh
       - name: Smoke snapshot binary
         run: |
           ./dist/dryprobe_linux_amd64_v1/dryprobe version
