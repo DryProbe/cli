@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DryProbe packages</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem 1rem; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>DryProbe packages</h1>
+  <p>Verify email addresses without sending mail.</p>
+  <p>This site serves signed apt and yum/dnf repositories for the DryProbe CLI.
+     Paths stay the same if the site later moves to a custom domain such as
+     <code>pkg.dryprobe.com</code>; only the hostname in these commands changes.</p>
+
+  <h2>apt</h2>
+  <pre>sudo install -d -m 0755 /usr/share/keyrings
+curl -fsSL https://dryprobe.github.io/cli/dryprobe.gpg | sudo tee /usr/share/keyrings/dryprobe.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/dryprobe.gpg] https://dryprobe.github.io/cli/apt stable main" | sudo tee /etc/apt/sources.list.d/dryprobe.list
+sudo apt-get update
+sudo apt-get install dryprobe</pre>
+
+  <h2>yum / dnf</h2>
+  <pre>sudo curl -fsSL https://dryprobe.github.io/cli/dryprobe.repo -o /etc/yum.repos.d/dryprobe.repo
+sudo yum install dryprobe</pre>
+
+  <p>Public key: <a href="dryprobe.asc">dryprobe.asc</a></p>
+  <p><a href="https://dryprobe.com">dryprobe.com</a> · <a href="https://dryprobe.com/docs">docs</a> · <a href="https://github.com/DryProbe/cli">source</a></p>
+</body>
+</html>

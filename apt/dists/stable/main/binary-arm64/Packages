@@ -1,0 +1,17 @@
+Package: dryprobe
+Architecture: arm64
+Version: 0.1.0
+Priority: optional
+Section: utils
+Maintainer: DryProbe <support@dryprobe.com>
+Installed-Size: 6083
+Filename: pool/main/d/dryprobe/dryprobe_0.1.0_linux_arm64.deb
+Size: 2617512
+MD5sum: bb5fb42699ae2e55aa1faedaa42dace7
+SHA1: bf405c0f4c07425ce5e3d9926a2c9194a0e246db
+SHA256: 8126479b3d557761317c09aa77f3d2211c637b16a7a0f0624cb1bfb7427cf22d
+SHA512: 0030ec0c7ef95898ca25dfc95c9b5a9718ec8c6194cec19a05a7ebf973e02528aaa075cc0121c4575dbbf6e5570c024fe9dcc8aceb107e47aa475f7938286daa
+Homepage: https://dryprobe.com
+Description: Verify email addresses without sending mail.
+ Detects disposable and catch-all addresses, prints JSON for scripts and AI agents, checks batch CSV files, and never charges for unknown results.
+
