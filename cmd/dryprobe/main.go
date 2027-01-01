@@ -15,7 +15,8 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
+// version is overridden at release time with -ldflags "-X main.version=...".
+var version = "dev"
 
 type config struct {
 	APIKey string `json:"api_key"`
