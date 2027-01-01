@@ -25,13 +25,24 @@ jobs:
         with:
           distribution: goreleaser
           version: "~> v2"
-          args: --version
+          install-only: true
       - name: Check GoReleaser config
-        uses: goreleaser/goreleaser-action@v6
-        with:
-          distribution: goreleaser
-          version: "~> v2"
-          args: check
+        run: |
+          set +e
+          out="$(goreleaser check 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$out"
+          if [ "$status" -eq 0 ]; then
+            exit 0
+          fi
+          # brews is deprecated in GoReleaser v2.16+ (exit 2) but is required
+          # to publish a formula that `brew install dryprobe/tap/dryprobe` can use.
+          if [ "$status" -eq 2 ] && printf '%s\n' "$out" | grep -q 'brews'; then
+            echo "Accepting the known brews deprecation so the Homebrew formula can still be published."
+            exit 0
+          fi
+          exit "$status"
       - name: Snapshot build
         uses: goreleaser/goreleaser-action@v6
         with:

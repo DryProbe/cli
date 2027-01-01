@@ -4,41 +4,26 @@ Do not tag a release until this packaging work is merged to `main` and the repos
 
 ## Repository secrets
 
-Add these on `DryProbe/cli` (Settings → Secrets and variables → Actions):
+These secrets belong on `DryProbe/cli` (Settings → Secrets and variables → Actions):
 
 | Secret | What it must contain |
 | --- | --- |
-| `HOMEBREW_TAP_GITHUB_TOKEN` | Fine-grained PAT (or GitHub App token) with **Contents: Read and write** on `DryProbe/homebrew-tap`. Used to publish `Formula/dryprobe.rb`. |
-| `SCOOP_GITHUB_TOKEN` | Fine-grained PAT with **Contents: Read and write** on `DryProbe/scoop-bucket`. Used to publish `dryprobe.json`. A single fine-grained PAT that has contents:write on **both** `DryProbe/homebrew-tap` and `DryProbe/scoop-bucket` can be stored in both secrets. |
-| `GPG_PRIVATE_KEY` | ASCII-armored private key used to sign the apt `Release` / `InRelease` files and the yum `repomd.xml`. Generate a dedicated key; do not reuse a personal key. |
-| `GPG_PASSPHRASE` | Passphrase for that private key. Use an empty secret only if the key was generated with `%no-protection`. |
-| `NPM_TOKEN` | npm automation token (or granular token) that can publish the unscoped package `dryprobe` and the scoped packages `@dryprobe/cli-darwin-amd64`, `@dryprobe/cli-darwin-arm64`, `@dryprobe/cli-linux-amd64`, `@dryprobe/cli-linux-arm64`, `@dryprobe/cli-windows-amd64`, and `@dryprobe/cli-windows-arm64`. The `@dryprobe` org must exist on npm and the token owner must be a member. |
-| `WINGET_GITHUB_TOKEN` | Optional for the first release. Classic PAT with `public_repo`, or a token that can fork `microsoft/winget-pkgs` and open pull requests. The first winget submission is a documented manual step; later releases can use this token after `DryProbe/winget-pkgs` exists as a fork. |
+| `HOMEBREW_TAP_DEPLOY_KEY` | ed25519 SSH private key whose public half is a write deploy key on `DryProbe/homebrew-tap`. Used to publish `Formula/dryprobe.rb`. |
+| `SCOOP_BUCKET_DEPLOY_KEY` | ed25519 SSH private key whose public half is a write deploy key on `DryProbe/scoop-bucket`. Used by GoReleaser (`repository.git`) to publish `dryprobe.json`. |
+| `GPG_PRIVATE_KEY` | ASCII-armored private key used to sign the apt `Release` / `InRelease` files and the yum `repomd.xml`. Current key: ed25519, uid `DryProbe Packages <support@dryprobe.com>`, fingerprint `2823398ED3CA31E7B535B20EAC92F611685BB907`. |
+| `GPG_PASSPHRASE` | Passphrase for that private key. An empty value is valid and expected when the key has no passphrase. |
+| `NPM_TOKEN` | npm token for account `bernieblume`, which already owns the `@dryprobe` scope. The token must be able to publish the unscoped package `dryprobe` and `@dryprobe/cli-darwin-amd64`, `@dryprobe/cli-darwin-arm64`, `@dryprobe/cli-linux-amd64`, `@dryprobe/cli-linux-arm64`, `@dryprobe/cli-windows-amd64`, and `@dryprobe/cli-windows-arm64`. |
+| `WINGET_GITHUB_TOKEN` | Not set yet. Optional for the first release. Classic PAT with `public_repo`, or a token that can fork `microsoft/winget-pkgs` and open pull requests. The first winget submission is a documented manual step. |
 
 `GITHUB_TOKEN` is provided by Actions and is enough to create the GitHub Release and push the `gh-pages` branch.
 
 ## One-time setup after merge
 
-1. Add the secrets above.
+1. Confirm the secrets above are present. The tap and bucket deploy keys must keep write access.
 2. Enable GitHub Pages for this repository: Settings → Pages → Deploy from branch `gh-pages` / `/` (root). The first release workflow creates `gh-pages`.
-3. Create the npm organization `@dryprobe` if it does not already exist.
-4. Confirm `DryProbe/homebrew-tap` and `DryProbe/scoop-bucket` are public and writable by the PAT.
+3. Confirm `DryProbe/homebrew-tap` and `DryProbe/scoop-bucket` are public.
 
-Generate a signing key (example):
-
-```sh
-gpg --batch --generate-key <<'EOF'
-%no-protection
-Key-Type: RSA
-Key-Length: 4096
-Name-Real: DryProbe
-Name-Email: support@dryprobe.com
-Expire-Date: 0
-EOF
-gpg --armor --export-secret-keys support@dryprobe.com
-```
-
-Store the armored private key in `GPG_PRIVATE_KEY`. The release workflow publishes the matching public key as `dryprobe.gpg` and `dryprobe.asc` on the package site.
+The release workflow publishes the matching GPG public key as `dryprobe.gpg` and `dryprobe.asc` on the package site.
 
 ## Cut v0.1.0
 
@@ -53,9 +38,9 @@ git push origin v0.1.0
 
 The `release` workflow then:
 
-1. Runs tests and GoReleaser (binaries, checksums, `.deb` / `.rpm`, GitHub Release, Homebrew formula, Scoop manifest, winget manifests).
+1. Runs tests and GoReleaser (binaries, checksums, `.deb` / `.rpm`, GitHub Release, Homebrew formula via `HOMEBREW_TAP_DEPLOY_KEY`, Scoop manifest via `SCOOP_BUCKET_DEPLOY_KEY`, winget manifests).
 2. Publishes the npm packages.
-3. Builds and signs the apt and yum repositories onto `gh-pages`.
+3. Builds and signs the apt and yum repositories onto `gh-pages`. An empty `GPG_PASSPHRASE` is accepted.
 4. Attaches `winget-manifests.tar.gz` to the GitHub Release.
 
 Watch the Actions run for `v0.1.0`. If a publish step fails, fix the missing secret and re-run the failed jobs; do not move the tag.

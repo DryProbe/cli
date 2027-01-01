@@ -72,6 +72,33 @@ nfpms:
         file_info:
           mode: 0644
 
+# Formula so `brew install dryprobe/tap/dryprobe` works on macOS and Linux.
+# GoReleaser marks brews deprecated in favor of casks; a formula is required here.
+brews:
+  - name: dryprobe
+    ids:
+      - default
+    homepage: https://dryprobe.com
+    description: Verify email addresses without sending mail
+    license: MIT
+    directory: Formula
+    commit_msg_template: "dryprobe {{ .Tag }}"
+    install: |
+      bin.install "dryprobe"
+    test: |
+      system "#{bin}/dryprobe", "version"
+    repository:
+      owner: DryProbe
+      name: homebrew-tap
+      branch: main
+      git:
+        url: git@github.com:DryProbe/homebrew-tap.git
+        private_key: "{{ .Env.HOMEBREW_TAP_DEPLOY_KEY }}"
+    commit_author:
+      name: DryProbe
+      email: support@dryprobe.com
+    skip_upload: auto
+
 scoops:
   - name: dryprobe
     homepage: https://dryprobe.com
@@ -81,7 +108,13 @@ scoops:
     repository:
       owner: DryProbe
       name: scoop-bucket
-      token: "{{ .Env.SCOOP_GITHUB_TOKEN }}"
+      branch: main
+      git:
+        url: git@github.com:DryProbe/scoop-bucket.git
+        private_key: "{{ .Env.SCOOP_BUCKET_DEPLOY_KEY }}"
+    commit_author:
+      name: DryProbe
+      email: support@dryprobe.com
     skip_upload: auto
 
 # First-release / subsequent updates open a PR against microsoft/winget-pkgs.

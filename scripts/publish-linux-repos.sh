@@ -40,18 +40,19 @@ WORKDIR="$(mktemp -d)"
 
 printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
 
-KEYID="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec:/ { print $5; exit }')"
+KEYID="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ { print $10; exit }')"
 if [[ -z "$KEYID" ]]; then
   echo "failed to import GPG private key" >&2
   exit 1
 fi
 
+# Empty GPG_PASSPHRASE is valid for an unprotected key. Always use loopback
+# so gpg never tries to open a pinentry prompt in CI.
 gpg_sign() {
-  local args=(--batch --yes --pinentry-mode loopback --local-user "$KEYID")
-  if [[ -n "${GPG_PASSPHRASE:-}" ]]; then
-    args+=(--passphrase "$GPG_PASSPHRASE")
-  fi
-  gpg "${args[@]}" "$@"
+  gpg --batch --yes --pinentry-mode loopback \
+    --passphrase "${GPG_PASSPHRASE:-}" \
+    --local-user "$KEYID" \
+    "$@"
 }
 
 if [[ -z "$PAGES_DIR" ]]; then
