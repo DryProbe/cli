@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: go test ./...
+      - name: Install GoReleaser
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          install-only: true
+      - name: Check GoReleaser config
+        run: |
+          set +e
+          out="$(goreleaser check 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$out"
+          if [ "$status" -eq 0 ]; then
+            exit 0
+          fi
+          # brews is deprecated in GoReleaser v2.16+ (exit 2) but is required
+          # to publish a formula that `brew install dryprobe/tap/dryprobe` can use.
+          if [ "$status" -eq 2 ] && printf '%s\n' "$out" | grep -q 'brews'; then
+            echo "Accepting the known brews deprecation so the Homebrew formula can still be published."
+            exit 0
+          fi
+          exit "$status"
+      - name: Snapshot build
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --snapshot --clean
+      - name: Pack npm packages
+        run: bash scripts/pack-npm.sh
+      - name: Smoke snapshot binary
+        run: |
+          ./dist/dryprobe_linux_amd64_v1/dryprobe version
+          ./dist/dryprobe_linux_amd64_v1/dryprobe help >/dev/null

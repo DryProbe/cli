@@ -1,0 +1,160 @@
+version: 2
+
+project_name: dryprobe
+
+before:
+  hooks:
+    - go test ./...
+
+builds:
+  - id: dryprobe
+    main: ./cmd/dryprobe
+    binary: dryprobe
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: default
+    ids:
+      - dryprobe
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+nfpms:
+  - id: packages
+    ids:
+      - dryprobe
+    package_name: dryprobe
+    vendor: DryProbe
+    homepage: https://dryprobe.com
+    maintainer: DryProbe <support@dryprobe.com>
+    description: |-
+      Verify email addresses without sending mail.
+      Detects disposable and catch-all addresses, prints JSON for scripts and AI agents, checks batch CSV files, and never charges for unknown results.
+    license: MIT
+    formats:
+      - deb
+      - rpm
+    bindir: /usr/bin
+    section: utils
+    priority: optional
+    rpm:
+      summary: Verify email addresses without sending mail
+      group: Applications/Internet
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/dryprobe/LICENSE
+        file_info:
+          mode: 0644
+      - src: README.md
+        dst: /usr/share/doc/dryprobe/README.md
+        file_info:
+          mode: 0644
+
+# Formula so `brew install dryprobe/tap/dryprobe` works on macOS and Linux.
+# GoReleaser marks brews deprecated in favor of casks; a formula is required here.
+brews:
+  - name: dryprobe
+    ids:
+      - default
+    homepage: https://dryprobe.com
+    description: Verify email addresses without sending mail
+    license: MIT
+    directory: Formula
+    commit_msg_template: "dryprobe {{ .Tag }}"
+    install: |
+      bin.install "dryprobe"
+    test: |
+      system "#{bin}/dryprobe", "version"
+    repository:
+      owner: DryProbe
+      name: homebrew-tap
+      branch: main
+      git:
+        url: git@github.com:DryProbe/homebrew-tap.git
+        private_key: "{{ .Env.HOMEBREW_TAP_DEPLOY_KEY }}"
+    commit_author:
+      name: DryProbe
+      email: support@dryprobe.com
+    skip_upload: auto
+
+scoops:
+  - name: dryprobe
+    homepage: https://dryprobe.com
+    description: Verify email addresses without sending mail. Detects disposable and catch-all addresses, prints JSON for scripts and AI agents, checks batch CSV files, and never charges for unknown results.
+    license: MIT
+    commit_msg_template: "dryprobe {{ .Tag }}"
+    repository:
+      owner: DryProbe
+      name: scoop-bucket
+      branch: main
+      git:
+        url: git@github.com:DryProbe/scoop-bucket.git
+        private_key: "{{ .Env.SCOOP_BUCKET_DEPLOY_KEY }}"
+    commit_author:
+      name: DryProbe
+      email: support@dryprobe.com
+    skip_upload: auto
+
+# First-release / subsequent updates open a PR against microsoft/winget-pkgs.
+# Requires WINGET_GITHUB_TOKEN (classic PAT with public_repo, or a fine-grained
+# token that can fork microsoft/winget-pkgs and open pull requests).
+winget:
+  - name: dryprobe
+    publisher: DryProbe
+    publisher_url: https://dryprobe.com
+    publisher_support_url: https://dryprobe.com
+    package_identifier: DryProbe.DryProbe
+    package_name: DryProbe
+    homepage: https://dryprobe.com
+    license: MIT
+    license_url: https://github.com/DryProbe/cli/blob/main/LICENSE
+    short_description: Verify email addresses without sending mail
+    description: Verify email addresses without sending mail. Detects disposable and catch-all addresses, prints JSON for scripts and AI agents, checks batch CSV files, and never charges for unknown results.
+    tags:
+      - email
+      - verification
+      - cli
+    release_notes_url: https://github.com/DryProbe/cli/releases/tag/{{ .Tag }}
+    skip_upload: true
+    repository:
+      owner: DryProbe
+      name: winget-pkgs
+      token: "{{ .Env.WINGET_GITHUB_TOKEN }}"
+
+release:
+  github:
+    owner: DryProbe
+    name: cli
+  extra_files:
+    - glob: ./install.sh
+  draft: false
+  prerelease: auto
+
+changelog:
+  use: github
+  sort: asc
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"

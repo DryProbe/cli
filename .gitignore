@@ -1,0 +1,6 @@
+/dist/
+/npm/dryprobe/bin/dryprobe
+/npm/dryprobe/bin/dryprobe.exe
+/npm/packages/
+*.exe
+.DS_Store

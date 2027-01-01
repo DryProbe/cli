@@ -1,0 +1,10 @@
+{
+  "name": "dryprobe",
+  "version": "0.0.0-dev",
+  "description": "Verify email addresses without sending mail. Detects disposable and catch-all addresses, prints JSON for scripts and AI agents, checks batch CSV files, and never charges for unknown results.",
+  "license": "MIT",
+  "homepage": "https://dryprobe.com",
+  "bin": {
+    "dryprobe": "bin/dryprobe.js"
+  }
+}
