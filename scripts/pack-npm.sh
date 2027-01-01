@@ -8,17 +8,33 @@ DIST="${DIST:-$ROOT/dist}"
 OUT="${NPM_OUT:-$ROOT/npm/packages}"
 VERSION="${VERSION:-}"
 
+# Use the git tag only when the workflow is actually releasing a v* tag.
+# On pull requests GITHUB_REF_NAME is the branch or merge ref, not a version.
+if [[ -z "$VERSION" && "${GITHUB_REF_NAME:-}" == v[0-9]* ]]; then
+  VERSION="$GITHUB_REF_NAME"
+fi
+if [[ -z "$VERSION" && -f "$DIST/metadata.json" ]]; then
+  VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$DIST/metadata.json")"
+fi
 if [[ -z "$VERSION" ]]; then
-  if [[ -f "$DIST/metadata.json" ]]; then
-    VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$DIST/metadata.json")"
-  else
-    echo "VERSION is required (or dist/metadata.json)" >&2
-    exit 1
-  fi
+  echo "VERSION is required (or a v* GITHUB_REF_NAME / dist/metadata.json)" >&2
+  exit 1
 fi
 
 # npm versions cannot include a leading v
 VERSION="${VERSION#v}"
+
+if [[ "$VERSION" == "0.0.0-stage" || "$VERSION" == *stage* ]]; then
+  echo "refusing to pack npm version ${VERSION}" >&2
+  exit 1
+fi
+if [[ "${GITHUB_REF_NAME:-}" == v[0-9]* ]]; then
+  tag_version="${GITHUB_REF_NAME#v}"
+  if [[ "$VERSION" != "$tag_version" ]]; then
+    echo "packed version ${VERSION} does not match tag ${GITHUB_REF_NAME}" >&2
+    exit 1
+  fi
+fi
 
 find_bin() {
   local goos="$1" goarch="$2" name="$3"

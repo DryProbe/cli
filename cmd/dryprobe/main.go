@@ -11,12 +11,31 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"time"
 )
 
 // version is overridden at release time with -ldflags "-X main.version=...".
+// When that is absent, currentVersion falls back to the module version from
+// runtime/debug.ReadBuildInfo so `go install ...@vX.Y.Z` does not report "dev".
 var version = "dev"
+
+func currentVersion() string {
+	if version != "" && version != "dev" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		v := strings.TrimPrefix(info.Main.Version, "v")
+		if v != "" && v != "(devel)" {
+			return v
+		}
+	}
+	if version == "" {
+		return "dev"
+	}
+	return version
+}
 
 type config struct {
 	APIKey string `json:"api_key"`
@@ -105,7 +124,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		usage(stdout)
 		return 0
 	case "version", "--version":
-		fmt.Fprintf(stdout, "dryprobe %s\n", version)
+		fmt.Fprintf(stdout, "dryprobe %s\n", currentVersion())
 		return 0
 	case "check":
 		return cmdCheck(args[1:], stdin, stdout, stderr)

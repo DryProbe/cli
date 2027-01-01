@@ -39,6 +39,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ github.ref_name }}
         run: bash scripts/publish-npm.sh
       - name: Install apt and rpm repository tools
         run: sudo apt-get update && sudo apt-get install -y apt-utils createrepo-c
